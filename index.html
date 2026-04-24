@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Beyond the Third Dimension</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap');
+
+:root {
+  --bg:    #040404;
+  --bg2:   #070707;
+  --cyan:  #00d4ff;
+  --green: #00ff9d;
+  --magenta: #ff00ff;
+  --gold:  #ffd246;
+  --line:  rgba(255,255,255,0.05);
+  --muted: rgba(255,255,255,0.38);
+  --label: rgba(0,212,255,0.65);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:#e8e8e8;font-family:'DM Sans',sans-serif;font-weight:300;overflow-x:hidden;}
+
+noscript{display:block;padding:20px;background:#900;color:#fff;text-align:center;font-weight:bold;position:fixed;top:0;width:100%;z-index:10000;}
+.webgl-error{display:none;padding:20px;text-align:center;color:#ff4646;border:1px solid #ff4646;margin:20px;}
+
+nav{position:fixed;top:0;left:0;right:0;z-index:900;display:flex;align-items:center;justify-content:space-between;padding:20px 52px;background:linear-gradient(var(--bg) 60%, transparent);pointer-events:none;}
+.nav-logo{font-family:'Syne',sans-serif;font-size:.68rem;font-weight:800;letter-spacing:.28em;color:var(--cyan);text-transform:uppercase;pointer-events:auto;}
+.nav-links{display:flex;gap:36px;pointer-events:auto;}
+.nav-links a{font-family:'DM Mono',monospace;font-size:.63rem;font-weight:300;color:var(--muted);text-decoration:none;letter-spacing:.14em;text-transform:uppercase;transition:color .2s;}
+.nav-links a:hover{color:var(--cyan);}
+
+section{position:relative;padding:120px 52px 100px;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;border-bottom:1px solid var(--line);}
+
+.eyebrow{font-family:'DM Mono',monospace;font-size:.6rem;letter-spacing:.22em;color:var(--cyan);text-transform:uppercase;margin-bottom:16px;opacity:.75;}
+.sec-title{font-family:'Syne',sans-serif;font-size:clamp(1.9rem,4vw,3.2rem);font-weight:800;line-height:1.06;text-align:center;color:#fff;letter-spacing:-.025em;margin-bottom:18px;}
+.sec-body{font-size:clamp(.87rem,1.6vw,1rem);font-weight:300;color:var(--muted);max-width:560px;text-align:center;line-height:1.9;margin-bottom:44px;}
+.h-rule{width:36px;height:1px;background:var(--cyan);opacity:.35;margin:0 auto 20px;}
+
+.reveal{opacity:0;transform:translateY(22px);transition:opacity .85s cubic-bezier(.16,1,.3,1),transform .85s cubic-bezier(.16,1,.3,1);}
+.reveal.in{opacity:1;transform:none;}
+
+.cw{border:1px solid rgba(255,255,255,0.055);border-radius:3px;overflow:hidden;position:relative;background:#000;max-width:100%;width:100%;}
+.cl{position:absolute;bottom:12px;left:16px;font-family:'DM Mono',monospace;font-size:.58rem;color:var(--label);letter-spacing:.14em;text-transform:uppercase;pointer-events:none;}
+.cr{position:absolute;bottom:12px;right:16px;font-family:'DM Mono',monospace;font-size:.58rem;color:rgba(0,255,157,0.55);letter-spacing:.14em;text-transform:uppercase;pointer-events:none;}
+.ct{position:absolute;top:12px;left:16px;font-family:'DM Mono',monospace;font-size:.58rem;color:var(--muted);letter-spacing:.12em;text-transform:uppercase;pointer-events:none;}
+
+.btn{font-family:'DM Mono',monospace;font-size:.66rem;letter-spacing:.12em;text-transform:uppercase;border:1px solid rgba(0,212,255,0.28);background:rgba(0,212,255,0.04);color:var(--cyan);padding:9px 20px;border-radius:2px;cursor:pointer;transition:all .2s;}
+.btn:hover{background:rgba(0,212,255,0.1);border-color:rgba(0,212,255,.55);box-shadow:0 0 18px rgba(0,212,255,.1);}
+.btn.g{border-color:rgba(0,255,157,0.28);background:rgba(0,255,157,0.03);color:var(--green);}
+.btn.g:hover{background:rgba(0,255,157,0.1);border-color:rgba(0,255,157,.55);}
+.btn.danger{border-color:rgba(255,70,70,0.28);color:#ff4646;background:transparent;}
+.btn.danger:hover{background:rgba(255,70,70,0.1);border-color:#ff4646;}
+
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:2px;background:rgba(255,255,255,0.15);outline:none;cursor:pointer;border-radius:1px;}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:var(--cyan);box-shadow:0 0 8px var(--cyan);transition:transform .1s;}
+input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.2);}
+input[type=range].g::-webkit-slider-thumb{background:var(--green);box-shadow:0 0 8px var(--green);}
+input[type=range].m::-webkit-slider-thumb{background:var(--magenta);box-shadow:0 0 8px var(--magenta);}
+
+.rw{display:flex;flex-direction:column;gap:7px;align-items:flex-start;width:100%;}
+.rl{font-family:'DM Mono',monospace;font-size:.57rem;color:var(--muted);letter-spacing:.14em;text-transform:uppercase;display:flex;justify-content:space-between;width:100%;}
+.rv{color:var(--cyan);font-weight:400;}
+.rv.g{color:var(--green);}
+.rv.m{color:var(--magenta);}
+.ctrl-row{display:flex;gap:18px;flex-wrap:wrap;justify-content:center;align-items:center;margin-top:16px;}
+
+canvas{display:block;width:100%;height:100%;touch-action:none;}
+
+/* SECTIONS */
+#hero{overflow:hidden;background:#000;justify-content:center;}
+#hero-canvas{position:absolute;inset:0;width:100%;height:100%;}
+.hero-content{position:relative;z-index:2;text-align:center;pointer-events:none;}
+.hero-over{font-family:'DM Mono',monospace;font-size:.63rem;letter-spacing:.28em;color:rgba(0,212,255,0.55);text-transform:uppercase;margin-bottom:22px;display:block;}
+.hero-title{font-family:'Syne',sans-serif;font-size:clamp(3rem,8vw,6.2rem);font-weight:800;line-height:.98;letter-spacing:-.04em;color:#fff;margin-bottom:22px;}
+.hero-title span{color:var(--cyan);}
+.hero-sub{font-size:clamp(.82rem,1.7vw,1rem);font-weight:300;color:rgba(255,255,255,0.35);letter-spacing:.05em;font-family:'DM Mono',monospace;}
+.hero-scroll{position:absolute;bottom:36px;left:50%;transform:translateX(-50%);font-family:'DM Mono',monospace;font-size:.55rem;letter-spacing:.25em;color:rgba(255,255,255,0.2);text-transform:uppercase;animation:scrollpulse 2s ease-in-out infinite;}
+@keyframes scrollpulse{0%,100%{opacity:.2;transform:translateX(-50%) translateY(0);}50%{opacity:.55;transform:translateX(-50%) translateY(6px);}}
+
+.ladder-layout{display:grid;grid-template-columns:1fr 1.3fr;gap:52px;max-width:1080px;width:100%;align-items:center;}
+.dim-step{border:1px solid rgba(255,255,255,0.055);border-radius:2px;padding:14px 18px;cursor:pointer;transition:all .22s;background:rgba(255,255,255,0.008);}
+.dim-step.active{border-color:rgba(0,212,255,.32);background:rgba(0,212,255,.04);}
+.dim-step-num{font-family:'DM Mono',monospace;font-size:.56rem;letter-spacing:.16em;color:var(--muted);text-transform:uppercase;margin-bottom:4px;}
+.dim-step-name{font-family:'Syne',sans-serif;font-size:.98rem;font-weight:700;color:#fff;}
+.dim-step.active .dim-step-name{color:var(--cyan);}
+.dim-step-body{font-size:.81rem;color:var(--muted);line-height:1.65;margin-top:6px;display:none;}
+.dim-step.active .dim-step-body{display:block;}
+.ladder-steps{display:flex;flex-direction:column;gap:10px;}
+
+.dive-full{display:flex;flex-direction:column;align-items:center;gap:18px;width:100%;max-width:1080px;}
+.dive-row{display:grid;grid-template-columns:1.8fr 1fr;gap:22px;width:100%;}
+.dive-sidebar{display:flex;flex-direction:column;gap:12px;}
+.side-panel{border:1px solid rgba(255,255,255,0.055);border-radius:2px;padding:16px;background:rgba(255,255,255,0.009);flex:1;}
+.side-panel h4{font-family:'DM Mono',monospace;font-size:.58rem;letter-spacing:.16em;color:var(--label);text-transform:uppercase;margin-bottom:8px;}
+.side-panel p{font-size:.81rem;color:var(--muted);line-height:1.7;}
+
+.rot-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;width:100%;margin-top:12px;padding:24px;border:1px solid rgba(255,255,255,0.05);border-radius:3px;background:rgba(255,255,255,0.01);}
+@media(max-width:768px){.rot-grid{grid-template-columns:repeat(2,1fr);}}
+
+.flat-layout{display:grid;grid-template-columns:1fr 1.3fr;gap:44px;max-width:1080px;width:100%;align-items:center;}
+.meta-row{display:flex;gap:14px;align-items:flex-start;padding:12px 16px;border:1px solid rgba(255,255,255,0.055);border-radius:2px;margin-bottom:12px;}
+.meta-tag{font-family:'DM Mono',monospace;font-size:.57rem;letter-spacing:.13em;color:var(--cyan);text-transform:uppercase;white-space:nowrap;padding-top:2px;}
+
+.cross-layout{display:flex;flex-direction:column;align-items:center;gap:22px;width:100%;max-width:1000px;}
+.cross-row{display:grid;grid-template-columns:1.2fr 1fr;gap:22px;width:100%;}
+.cstat{border-left:1px solid rgba(0,212,255,.22);padding:10px 14px;margin-bottom:12px;}
+.cstat-lbl{font-family:'DM Mono',monospace;font-size:.54rem;letter-spacing:.15em;color:var(--muted);text-transform:uppercase;}
+.cstat-val{font-family:'Syne',sans-serif;font-size:1.45rem;font-weight:700;color:var(--cyan);margin-top:2px;}
+.cstat-sub{font-size:.77rem;color:var(--muted);margin-top:3px;}
+
+.pent-sliders{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;width:100%;max-width:900px;margin-top:12px;}
+@media(max-width:768px){.pent-sliders{grid-template-columns:1fr;}}
+
+footer{padding:36px 52px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;}
+footer .fl{font-family:'Syne',sans-serif;font-size:.68rem;font-weight:800;letter-spacing:.22em;color:rgba(255,255,255,0.18);text-transform:uppercase;}
+footer .fr{font-family:'DM Mono',monospace;font-size:.58rem;color:rgba(255,255,255,0.12);letter-spacing:.1em;}
+
+@media(max-width:820px){
+  section{padding:80px 20px 64px;}
+  nav{padding:16px 20px;}
+  .nav-links{display:none;}
+  .ladder-layout,.dive-row,.flat-layout,.cross-row{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+<noscript>This interactive experience requires JavaScript.</noscript>
+<div id="webgl-error" class="webgl-error">WebGL is required but not supported by your browser.</div>
+
+<nav>
+  <div class="nav-logo">4th Dimension</div>
+  <div class="nav-links">
+    <a href="#ladder">Dimensions</a>
+    <a href="#tesseract-dive">Tesseract</a>
+    <a href="#flatland">Flatland</a>
+    <a href="#cross-section">Slices</a>
+    <a href="#penteract-dive" style="color:var(--cyan)">5th Dimension</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero" data-system="hero">
+  <canvas id="hero-canvas"></canvas>
+  <div class="hero-content reveal">
+    <span class="hero-over">Spatial Geometry &nbsp;·&nbsp; Higher Dimensions</span>
+    <h1 class="hero-title">Beyond the<br><span>Third</span><br>Dimension</h1>
+    <p class="hero-sub">A rigorous visual journey into hyper-spatial topology</p>
+    <!-- ONE-LINE PROJECT DESCRIPTION (added below hero) -->
+    <div style="margin-top: 32px; font-family:'DM Mono', monospace; font-size: 0.7rem; letter-spacing: 0.14em; color: rgba(255,255,255,0.25);">Interactive 4D & 5D geometry engine — explore hypercubes, rotations & cross-sections</div>
+  </div>
+  <div class="hero-scroll">scroll</div>
+</section>
+
+<!-- LADDER -->
+<section id="ladder" data-system="ladder">
+  <div class="reveal" style="width:100%;max-width:1080px;margin-bottom:52px;text-align:center">
+    <div class="eyebrow">Section 01 — The Dimensional Ladder</div>
+    <h2 class="sec-title">Each dimension<br>contains the one before it</h2>
+    <div class="h-rule"></div>
+  </div>
+  <div class="ladder-layout reveal">
+    <div class="ladder-steps">
+      <div class="dim-step active" data-dim="0">
+        <div class="dim-step-num">Dimension 0</div>
+        <div class="dim-step-name">The Point</div>
+        <div class="dim-step-body">Zero degrees of freedom. A geometric location with no extent.</div>
+      </div>
+      <div class="dim-step" data-dim="1">
+        <div class="dim-step-num">Dimension 1</div>
+        <div class="dim-step-name">The Line Segment</div>
+        <div class="dim-step-body">Extrude a point along one axis. One degree of freedom. 2 vertices.</div>
+      </div>
+      <div class="dim-step" data-dim="2">
+        <div class="dim-step-num">Dimension 2</div>
+        <div class="dim-step-name">The Square</div>
+        <div class="dim-step-body">Extrude a line perpendicular to itself. Two degrees of freedom. 4 vertices.</div>
+      </div>
+      <div class="dim-step" data-dim="3">
+        <div class="dim-step-num">Dimension 3</div>
+        <div class="dim-step-name">The Cube</div>
+        <div class="dim-step-body">Extrude a square into depth. Three degrees of freedom. 8 vertices.</div>
+      </div>
+      <div class="dim-step" data-dim="4">
+        <div class="dim-step-num">Dimension 4</div>
+        <div class="dim-step-name">The Tesseract</div>
+        <div class="dim-step-body">Extrude a 3D cube into a 4th perpendicular direction (W-axis). Watch the extrusion build then rotate.</div>
+      </div>
+    </div>
+    <div class="cw" style="aspect-ratio:1/1;max-width:540px;margin:auto;">
+      <canvas id="dim-canvas" width="1080" height="1080"></canvas>
+      <div class="cl" id="dim-canvas-label">0D — POINT</div>
+    </div>
+  </div>
+</section>
+
+<!-- TESSERACT DIVE -->
+<section id="tesseract-dive" data-system="tess">
+  <div class="reveal" style="width:100%;max-width:1080px;margin-bottom:44px;text-align:center">
+    <div class="eyebrow">Section 02 — The Tesseract</div>
+    <h2 class="sec-title">The Complete 6-Plane<br>Rotation System</h2>
+    <div class="h-rule"></div>
+    <p class="sec-body">In 3D, rotation happens around an axis. In 4D, rotation happens around a plane. Explore all 6 degrees of rotational freedom.</p>
+  </div>
+  <div class="dive-full reveal">
+    <div class="dive-row">
+      <div class="cw" style="height:480px;">
+        <canvas id="dive-canvas"></canvas>
+        <div class="cl">Drag to rotate 3D view</div>
+      </div>
+      <div class="dive-sidebar">
+        <div class="side-panel">
+          <h4>Topology Overview</h4>
+          <p>16 vertices, 32 edges, 24 faces, 8 cubic cells. The hypercube is the simplest bounded 4D polytope.</p>
+        </div>
+        <div class="side-panel">
+          <h4>Visual Hierarchy</h4>
+          <p><span style="color:var(--cyan)">Cyan</span>: Outer cell (W=−1). <span style="color:var(--green)">Green</span>: Inner cell (W=+1). White edges bridge the W-axis.</p>
+        </div>
+      </div>
+    </div>
+    <div class="rot-grid">
+      <div class="rw"><div class="rl"><span>XY Plane (3D)</span><span class="rv" id="t-xy-v">0°</span></div><input type="range" id="t-xy" min="-314" max="314" value="0"></div>
+      <div class="rw"><div class="rl"><span>XZ Plane (3D)</span><span class="rv" id="t-xz-v">0°</span></div><input type="range" id="t-xz" min="-314" max="314" value="0"></div>
+      <div class="rw"><div class="rl"><span>YZ Plane (3D)</span><span class="rv" id="t-yz-v">0°</span></div><input type="range" id="t-yz" min="-314" max="314" value="0"></div>
+      <div class="rw"><div class="rl"><span style="color:var(--cyan)">XW Plane (4D)</span><span class="rv" id="t-xw-v">0°</span></div><input type="range" id="t-xw" min="-314" max="314" value="0"></div>
+      <div class="rw"><div class="rl"><span style="color:var(--cyan)">YW Plane (4D)</span><span class="rv" id="t-yw-v">0°</span></div><input type="range" id="t-yw" min="-314" max="314" value="0"></div>
+      <div class="rw"><div class="rl"><span style="color:var(--cyan)">ZW Plane (4D)</span><span class="rv" id="t-zw-v">0°</span></div><input type="range" id="t-zw" min="-314" max="314" value="0"></div>
+    </div>
+    <div class="ctrl-row">
+      <button class="btn" id="tess-auto">Auto-Morph: ON</button>
+      <button class="btn danger" id="tess-reset">Reset Angles</button>
+    </div>
+  </div>
+</section>
+
+<!-- FLATLAND -->
+<section id="flatland" data-system="flat">
+  <div class="reveal" style="width:100%;max-width:1080px;margin-bottom:44px;text-align:center">
+    <div class="eyebrow">Section 03 — The Flatland Analogy</div>
+    <h2 class="sec-title">Understanding higher dimensions<br>by analogy</h2>
+    <div class="h-rule"></div>
+  </div>
+  <div class="flat-layout reveal">
+    <div class="flat-left">
+      <div class="meta-row"><span class="meta-tag">Observer</span><p>A 2D Flatlander sees a 3D sphere passing through their plane as an inexplicable circle materialising, expanding, then vanishing.</p></div>
+      <div class="meta-row"><span class="meta-tag">Extension</span><p>We are the Flatlanders. A 4D entity intersecting our 3D space would appear as a morphing 3D volume — materialising from nothing.</p></div>
+      <div class="ctrl-row" style="justify-content:flex-start;"><button class="btn" id="flat-play">⏸ Pause</button><button class="btn danger" id="flat-reset">Reset</button></div>
+    </div>
+    <div class="cw" style="height:500px;"><canvas id="flat-canvas"></canvas></div>
+  </div>
+</section>
+
+<!-- CROSS SECTION -->
+<section id="cross-section" data-system="cross">
+  <div class="reveal" style="width:100%;max-width:1000px;margin-bottom:44px;text-align:center">
+    <div class="eyebrow">Section 04 — Cross-Section Explorer</div>
+    <h2 class="sec-title">Slicing the tesseract<br>along the W axis</h2>
+    <div class="h-rule"></div>
+  </div>
+  <div class="cross-layout reveal">
+    <div class="cross-row">
+      <div class="cw" style="height:420px"><canvas id="cross-canvas"></canvas><div class="cl">3D cross-section (auto-rotating)</div></div>
+      <div class="cross-info">
+        <div class="cstat"><div class="cstat-lbl">W position</div><div class="cstat-val" id="cs-w">−1.41</div></div>
+        <div class="cstat"><div class="cstat-lbl">Cross-Section Shape</div><div class="cstat-val" id="cs-shape" style="font-size:1rem;line-height:1.25;padding-top:4px">Empty</div><div class="cstat-sub" id="cs-desc">No intersection at this W value</div></div>
+        <div class="rw" style="margin-top:16px;"><div class="rl"><span>W-Hyperplane Slice</span></div><input type="range" id="cs-slider" min="-141" max="141" value="-141" style="max-width:100%;"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 5 REMOVED: SHADOW HIERARCHY ENTIRELY -->
+
+<!-- PENTERACT -->
+<section id="penteract-dive" data-system="pent">
+  <div class="reveal" style="width:100%;max-width:1080px;margin-bottom:44px;text-align:center">
+    <div class="eyebrow">Section 05 — The Penteract</div>
+    <h2 class="sec-title">Folding through<br>the <span style="color:var(--cyan)">5th</span> dimension</h2>
+    <div class="h-rule"></div>
+    <p class="sec-body">A tesseract within a tesseract. 32 vertices, 80 edges. <span style="color:var(--cyan)">Cyan</span>: outer 4D shell. <span style="color:var(--green)">Green</span>: inner 4D shell. <span style="color:var(--magenta)">Magenta</span>: 5th-dimensional connections.</p>
+  </div>
+  <div class="dive-full reveal">
+    <div class="cw" style="height:600px;"><canvas id="pent-canvas"></canvas><div class="cl">Drag to rotate 3D view</div><div class="cr" id="pent-status">Auto-Morphing...</div></div>
+    <div class="pent-sliders">
+      <div class="rw"><div class="rl"><span>XW Rotation (4D)</span><span class="rv" id="p-xw-v">0°</span></div><input type="range" id="p-xw" min="-314" max="314" value="0"></div>
+      <div class="rw"><div class="rl"><span style="color:var(--magenta)">XU Rotation (5D)</span><span class="rv m" id="p-xu-v">0°</span></div><input type="range" id="p-xu" min="-314" max="314" value="0" class="m"></div>
+      <div class="rw"><div class="rl"><span style="color:var(--magenta)">ZU Rotation (5D)</span><span class="rv m" id="p-zu-v">0°</span></div><input type="range" id="p-zu" min="-314" max="314" value="0" class="m"></div>
+    </div>
+    <div class="ctrl-row"><button class="btn" style="border-color:rgba(255,0,255,0.4);color:var(--magenta)" id="pent-auto">Auto-Morph: ON</button><button class="btn danger" id="pent-reset">Reset</button></div>
+  </div>
+</section>
+
+<footer>
+  <div class="fl">Beyond the Third Dimension</div>
+  <div class="fr">V3.1 Fixed &nbsp;·&nbsp; Three.js r128 &nbsp;·&nbsp; Modular Architecture</div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function App() {
+  'use strict';
+
+  try { const c = document.createElement('canvas'); if (!window.WebGLRenderingContext || (!c.getContext('webgl') && !c.getContext('experimental-webgl'))) throw new Error(); } catch(e) { document.getElementById('webgl-error').style.display = 'block'; return; }
+
+  const MathND = {
+    V4:[], E4:[], F4:[],
+    V5:[], E5:[],
+    init() {
+      for(let x of[-1,1])for(let y of[-1,1])for(let z of[-1,1])for(let w of[-1,1]) this.V4.push([x,y,z,w]);
+      for(let i=0;i<16;i++)for(let j=i+1;j<16;j++){ let d=0; for(let k=0;k<4;k++) if(this.V4[i][k]!==this.V4[j][k]) d++; if(d===1) this.E4.push([i,j]); }
+      for(let a=0;a<4;a++) for(let b=a+1;b<4;b++) { const fd=[0,1,2,3].filter(d=>d!==a&&d!==b); for(const v0 of[-1,1]) for(const v1 of[-1,1]) this.F4.push({vd:[a,b],fd,fv:[v0,v1]}); }
+      for(let x of[-1,1])for(let y of[-1,1])for(let z of[-1,1])for(let w of[-1,1])for(let u of[-1,1]) this.V5.push([x,y,z,w,u]);
+      for(let i=0;i<32;i++) for(let j=i+1;j<32;j++) { let d=0; for(let k=0;k<5;k++) if(this.V5[i][k]!==this.V5[j][k]) d++; if(d===1) this.E5.push([i,j]); }
+    },
+    rot4(v, a) { let [x,y,z,w]=v,c,s; if(a.xy){c=Math.cos(a.xy);s=Math.sin(a.xy);[x,y]=[x*c-y*s,x*s+y*c];} if(a.xz){c=Math.cos(a.xz);s=Math.sin(a.xz);[x,z]=[x*c-z*s,x*s+z*c];} if(a.yz){c=Math.cos(a.yz);s=Math.sin(a.yz);[y,z]=[y*c-z*s,y*s+z*c];} if(a.xw){c=Math.cos(a.xw);s=Math.sin(a.xw);[x,w]=[x*c-w*s,x*s+w*c];} if(a.yw){c=Math.cos(a.yw);s=Math.sin(a.yw);[y,w]=[y*c-w*s,y*s+w*c];} if(a.zw){c=Math.cos(a.zw);s=Math.sin(a.zw);[z,w]=[z*c-w*s,z*s+w*c];} return [x,y,z,w]; },
+    rot5(v, a) { let [x,y,z,w,u]=v,c,s; if(a.xw){c=Math.cos(a.xw);s=Math.sin(a.xw);[x,w]=[x*c-w*s,x*s+w*c];} if(a.xu){c=Math.cos(a.xu);s=Math.sin(a.xu);[x,u]=[x*c-u*s,x*s+u*c];} if(a.zu){c=Math.cos(a.zu);s=Math.sin(a.zu);[z,u]=[z*c-u*s,z*s+u*c];} return [x,y,z,w,u]; },
+    p5to4(v, d=3.2){ const f=d/Math.max(0.001,d-v[4]); return [v[0]*f,v[1]*f,v[2]*f,v[3]*f]; },
+    p4to3(v, d=2.6){ const f=d/Math.max(0.001,d-v[3]); return [v[0]*f,v[1]*f,v[2]*f]; },
+    rot3(v, rX, rY) { let [x,y,z]=v; const cx=Math.cos(rX),sx=Math.sin(rX),cy=Math.cos(rY),sy=Math.sin(rY); let ny=y*cx-z*sx, nz=y*sx+z*cx; y=ny; z=nz; let nx=x*cy+z*sy, nz2=-x*sy+z*cy; return [nx,y,nz2]; },
+    formatDeg: (r) => `${Math.round(r*180/Math.PI)}°`
+  };
+  MathND.init();
+
+  const SystemManager = { systems: {}, register(id, sys) { this.systems[id]=sys; }, start() {
+    const revealObs = new IntersectionObserver((entries) => { entries.forEach(e => { if(e.isIntersecting) { e.target.classList.add('in'); revealObs.unobserve(e.target); } }); }, { threshold: 0.08 });
+    document.querySelectorAll('.reveal').forEach(el => revealObs.observe(el));
+    const visObs = new IntersectionObserver((entries) => { entries.forEach(e => { const id = e.target.getAttribute('data-system'); if(this.systems[id]) this.systems[id].isVisible = e.isIntersecting; }); }, { rootMargin: '100px' });
+    document.querySelectorAll('[data-system]').forEach(el => visObs.observe(el));
+    requestAnimationFrame(() => { for(const key in this.systems) if(this.systems[key].init) this.systems[key].init(); const loop = (time) => { requestAnimationFrame(loop); for(const key in this.systems) { const s = this.systems[key]; if(s.isVisible && s.update) s.update(time); } }; requestAnimationFrame(loop); });
+  }};
+
+  SystemManager.register('hero', { init() { const canvas = document.getElementById('hero-canvas'); this.renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:true}); this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2)); this.scene = new THREE.Scene(); this.camera = new THREE.PerspectiveCamera(50, 1, 0.1, 200); this.camera.position.set(0, 0, 5); const geom = new THREE.BufferGeometry(); this.pos = new Float32Array(MathND.E4.length * 2 * 3); geom.setAttribute('position', new THREE.BufferAttribute(this.pos, 3)); this.outerMesh = new THREE.LineSegments(geom, new THREE.LineBasicMaterial({color:0x00d4ff, transparent:true, opacity:0.9})); const geomI = new THREE.BufferGeometry(); this.posI = new Float32Array(MathND.E4.length * 2 * 3); geomI.setAttribute('position', new THREE.BufferAttribute(this.posI, 3)); this.innerMesh = new THREE.LineSegments(geomI, new THREE.LineBasicMaterial({color:0x00ff9d, transparent:true, opacity:0.6})); const geomM = new THREE.BufferGeometry(); this.posM = new Float32Array(MathND.E4.length * 2 * 3); geomM.setAttribute('position', new THREE.BufferAttribute(this.posM, 3)); this.midMesh = new THREE.LineSegments(geomM, new THREE.LineBasicMaterial({color:0xffffff, transparent:true, opacity:0.18})); this.scene.add(this.outerMesh, this.innerMesh, this.midMesh); this.t = 0; const resize = () => { const w = canvas.clientWidth || window.innerWidth; const h = canvas.clientHeight || window.innerHeight; this.renderer.setSize(w, h, false); this.camera.aspect = w / h; this.camera.updateProjectionMatrix(); }; window.addEventListener('resize', resize); resize(); }, update() { this.t += 0.004; const pv = MathND.V4.map(v => MathND.p4to3(MathND.rot4(v, {xw:this.t*.65, yw:this.t*.45, zw:this.t*.28}))); let oi=0,ii=0,mi=0; for(const [i,j] of MathND.E4) { const ao=MathND.V4[i][3]===-1, bo=MathND.V4[j][3]===-1; const pa=pv[i], pb=pv[j]; if(ao&&bo){ this.pos[oi++]=pa[0]; this.pos[oi++]=pa[1]; this.pos[oi++]=pa[2]; this.pos[oi++]=pb[0]; this.pos[oi++]=pb[1]; this.pos[oi++]=pb[2]; } else if(!ao&&!bo) { this.posI[ii++]=pa[0]; this.posI[ii++]=pa[1]; this.posI[ii++]=pa[2]; this.posI[ii++]=pb[0]; this.posI[ii++]=pb[1]; this.posI[ii++]=pb[2]; } else { this.posM[mi++]=pa[0]; this.posM[mi++]=pa[1]; this.posM[mi++]=pa[2]; this.posM[mi++]=pb[0]; this.posM[mi++]=pb[1]; this.posM[mi++]=pb[2]; } } this.outerMesh.geometry.setDrawRange(0, oi/3); this.outerMesh.geometry.attributes.position.needsUpdate=true; this.innerMesh.geometry.setDrawRange(0, ii/3); this.innerMesh.geometry.attributes.position.needsUpdate=true; this.midMesh.geometry.setDrawRange(0, mi/3); this.midMesh.geometry.attributes.position.needsUpdate=true; this.outerMesh.rotation.y = Math.sin(this.t*.15)*.08; this.outerMesh.rotation.x = Math.cos(this.t*.11)*.06; this.innerMesh.rotation.copy(this.outerMesh.rotation); this.midMesh.rotation.copy(this.outerMesh.rotation); this.renderer.render(this.scene, this.camera); } });
+
+  SystemManager.register('ladder', { init() { this.canvas = document.getElementById('dim-canvas'); this.ctx = this.canvas.getContext('2d'); this.prog = 1; this.targetDim = 0; this.tessT = 0; document.querySelectorAll('.dim-step').forEach(el => { el.addEventListener('click', (e) => { document.querySelectorAll('.dim-step').forEach(s => s.classList.remove('active')); e.currentTarget.classList.add('active'); this.targetDim = parseInt(e.currentTarget.dataset.dim); this.prog = 0; if(this.targetDim === 4) this.tessT = 0; const labels = ['0D — POINT','1D — LINE','2D — SQUARE','3D — CUBE','4D — TESSERACT']; document.getElementById('dim-canvas-label').textContent = labels[this.targetDim]; }); }); }, update() { if(this.prog < 1) this.prog = Math.min(1, this.prog + 0.015); const p = this.prog < 0.5 ? 2*this.prog*this.prog : 1 - Math.pow(-2*this.prog+2,2)/2; const d = this.targetDim; const W=this.canvas.width, H=this.canvas.height, cx=W/2, cy=H/2, ctx=this.ctx; ctx.clearRect(0,0,W,H); ctx.fillStyle='#000'; ctx.fillRect(0,0,W,H); ctx.fillStyle='rgba(255,255,255,0.018)'; for(let gx=0;gx<W;gx+=64) for(let gy=0;gy<H;gy+=64) { ctx.beginPath(); ctx.arc(gx,gy,2,0,Math.PI*2); ctx.fill(); } ctx.save(); if(d === 0) { const r = 8 + 24*p; ctx.shadowBlur=50; ctx.shadowColor='#00d4ff'; ctx.beginPath(); ctx.arc(cx,cy,r,0,Math.PI*2); ctx.fillStyle='#00d4ff'; ctx.fill(); ctx.shadowBlur=0; ctx.strokeStyle='rgba(0,212,255,0.3)'; for(let ring=1;ring<=3;ring++) { ctx.beginPath(); ctx.arc(cx,cy,r+ring*28*p,0,Math.PI*2); ctx.stroke(); } } else if(d === 1) { const len=400*p, x0=cx-200, x1=cx-200+len; ctx.shadowBlur=24; ctx.shadowColor='#00d4ff'; ctx.strokeStyle='#00d4ff'; ctx.lineWidth=4; ctx.beginPath(); ctx.moveTo(x0,cy); ctx.lineTo(x1,cy); ctx.stroke(); ctx.shadowBlur=0; ctx.fillStyle='#00d4ff'; ctx.beginPath(); ctx.arc(x0,cy,9,0,Math.PI*2); ctx.fill(); if(p>0.85){ ctx.beginPath(); ctx.arc(x1,cy,9,0,Math.PI*2); ctx.fill(); } } else if(d === 2) { const s=340, fx=cx-s/2, fy=cy-s/2; ctx.fillStyle=`rgba(0,212,255,${p*0.06})`; ctx.fillRect(fx,fy,s*p,s); ctx.shadowBlur=18; ctx.shadowColor='#00d4ff'; ctx.strokeStyle='#00d4ff'; ctx.lineWidth=4; ctx.beginPath(); ctx.moveTo(fx,fy+s); ctx.lineTo(fx+s*p,fy+s); ctx.stroke(); ctx.beginPath(); ctx.moveTo(fx,fy); ctx.lineTo(fx+s*p,fy); ctx.stroke(); if(p>0.5){ const ep=(p-0.5)*2; ctx.beginPath(); ctx.moveTo(fx+s*p,fy+s); ctx.lineTo(fx+s*p,fy+s-s*ep); ctx.stroke(); } ctx.beginPath(); ctx.moveTo(fx,fy); ctx.lineTo(fx,fy+s); ctx.stroke(); ctx.shadowBlur=0; } else if(d === 3) { const s=230, off=110*p, fx=cx-s/2-off/2, fy=cy-s/2+off/2; ctx.fillStyle=`rgba(0,212,255,${p*0.04})`; ctx.fillRect(fx,fy,s,s); ctx.strokeStyle='#00d4ff'; ctx.lineWidth=3; ctx.shadowBlur=14; ctx.shadowColor='#00d4ff'; ctx.strokeRect(fx,fy,s,s); if(p>0.25){ ctx.strokeRect(fx+off,fy-off,s,s); ctx.beginPath(); ctx.moveTo(fx,fy); ctx.lineTo(fx+off,fy-off); ctx.moveTo(fx+s,fy); ctx.lineTo(fx+s+off,fy-off); ctx.moveTo(fx+s,fy+s); ctx.lineTo(fx+s+off,fy+s-off); ctx.moveTo(fx,fy+s); ctx.lineTo(fx+off,fy+s-off); ctx.stroke(); } ctx.shadowBlur=0; } else if(d === 4) { if(p>=1) this.tessT += 0.011; const ang = this.tessT; const pv = MathND.V4.map(v => MathND.p4to3(MathND.rot4(v,{xw:ang*.7,yw:ang*.5,zw:ang*.3}))); const scale = 210; const p3to2 = (v) => { const f=3.8/(3.8+v[2]); return [cx+v[0]*f*scale, cy-v[1]*f*scale]; }; const pIn = Math.min(1, p/0.33), pMid = Math.min(1, Math.max(0,p-0.33)/0.33), pOut = Math.min(1, Math.max(0,p-0.66)/0.34); for(const [i,j] of MathND.E4) { const vi=MathND.V4[i], vj=MathND.V4[j]; const isIn = vi[3]===1 && vj[3]===1, isOut = vi[3]===-1 && vj[3]===-1; const prog = isIn ? pIn : (isOut ? pOut : pMid); if(prog <= 0) continue; const col = isIn ? '#00ff9d' : (isOut ? '#00d4ff' : 'rgba(255,255,255,0.35)'); let pt1 = p3to2(pv[i]), pt2 = p3to2(pv[j]); if(!isIn && !isOut && vi[3]===-1) { pt1=p3to2(pv[j]); pt2=p3to2(pv[i]); } ctx.shadowBlur = isOut ? 16 : 0; ctx.shadowColor = '#00d4ff'; ctx.strokeStyle=col; ctx.lineWidth=isIn?3:(isOut?4:2); ctx.beginPath(); ctx.moveTo(pt1[0],pt1[1]); ctx.lineTo(pt1[0]+(pt2[0]-pt1[0])*prog, pt1[1]+(pt2[1]-pt1[1])*prog); ctx.stroke(); } ctx.shadowBlur=0; } ctx.restore(); } });
+
+  SystemManager.register('tess', { init() { const canvas = document.getElementById('dive-canvas'); this.renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:true}); this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2)); this.scene = new THREE.Scene(); this.camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100); this.camera.position.set(0,0,5.5); const mkLine = (color, opacity=0.85) => { const g=new THREE.BufferGeometry(); const p=new Float32Array(MathND.E4.length*2*3); g.setAttribute('position',new THREE.BufferAttribute(p,3)); return {mesh:new THREE.LineSegments(g,new THREE.LineBasicMaterial({color,transparent:true,opacity})), pos:p, geo:g}; }; this.out=mkLine(0x00d4ff,0.9); this.inn=mkLine(0x00ff9d,0.85); this.mid=mkLine(0xffffff,0.2); this.scene.add(this.out.mesh, this.inn.mesh, this.mid.mesh); this.state={rx:0.22,ry:0,vx:0,vy:0,drag:false,auto:true,autoT:0}; canvas.addEventListener('pointerdown',(e)=>{this.state.drag=true;canvas.setPointerCapture(e.pointerId);this.lx=e.clientX;this.ly=e.clientY;this.state.vx=0;this.state.vy=0;}); canvas.addEventListener('pointerup',()=>{this.state.drag=false;}); canvas.addEventListener('pointermove',(e)=>{ if(!this.state.drag)return; const dx=(e.clientX-this.lx)*.007,dy=(e.clientY-this.ly)*.007; this.state.vy=dx;this.state.vx=dy;this.state.ry+=dx;this.state.rx+=dy; this.lx=e.clientX;this.ly=e.clientY; }); this.ui=['xy','xz','yz','xw','yw','zw'].map(id=>({id,el:document.getElementById(`t-${id}`),val:document.getElementById(`t-${id}-v`)})); document.getElementById('tess-auto').addEventListener('click',(e)=>{this.state.auto=!this.state.auto;e.target.textContent='Auto-Morph: '+(this.state.auto?'ON':'OFF');}); document.getElementById('tess-reset').addEventListener('click',()=>{this.ui.forEach(u=>u.el.value=0);this.state.rx=0.22;this.state.ry=0;this.state.vx=0;this.state.vy=0;this.state.autoT=0;}); const resize = () => { const w = Math.max(1, canvas.parentElement.clientWidth); const h = Math.max(1, Math.round(w*480/680)); this.renderer.setSize(w,h,false); this.camera.aspect=w/h; this.camera.updateProjectionMatrix(); }; window.addEventListener('resize', resize); resize(); }, update() { if(!this.state.drag){this.state.rx+=this.state.vx;this.state.ry+=this.state.vy;this.state.vx*=.92;this.state.vy*=.92;} if(this.state.auto) this.state.autoT+=0.005; const a={}; this.ui.forEach(u=>{ let val=parseFloat(u.el.value)/100; if(u.id==='xw'&&this.state.auto) val+=this.state.autoT; if(u.id==='yw'&&this.state.auto) val+=this.state.autoT*.7; a[u.id]=val; u.val.textContent=MathND.formatDeg(val); }); const pv=MathND.V4.map(v=>MathND.rot3(MathND.p4to3(MathND.rot4(v,a)),this.state.rx,this.state.ry)); let oi=0,ii=0,ci=0; for(const [i,j] of MathND.E4){ const ao=MathND.V4[i][3]===-1,bo=MathND.V4[j][3]===-1; const pa=pv[i],pb=pv[j]; if(ao&&bo){this.out.pos[oi++]=pa[0];this.out.pos[oi++]=pa[1];this.out.pos[oi++]=pa[2];this.out.pos[oi++]=pb[0];this.out.pos[oi++]=pb[1];this.out.pos[oi++]=pb[2];} else if(!ao&&!bo){this.inn.pos[ii++]=pa[0];this.inn.pos[ii++]=pa[1];this.inn.pos[ii++]=pa[2];this.inn.pos[ii++]=pb[0];this.inn.pos[ii++]=pb[1];this.inn.pos[ii++]=pb[2];} else{this.mid.pos[ci++]=pa[0];this.mid.pos[ci++]=pa[1];this.mid.pos[ci++]=pa[2];this.mid.pos[ci++]=pb[0];this.mid.pos[ci++]=pb[1];this.mid.pos[ci++]=pb[2];} } this.out.geo.setDrawRange(0,oi/3);this.out.geo.attributes.position.needsUpdate=true; this.inn.geo.setDrawRange(0,ii/3);this.inn.geo.attributes.position.needsUpdate=true; this.mid.geo.setDrawRange(0,ci/3);this.mid.geo.attributes.position.needsUpdate=true; this.renderer.render(this.scene,this.camera); } });
+
+  SystemManager.register('flat', { init() { this.canvas=document.getElementById('flat-canvas'); this.ctx=this.canvas.getContext('2d'); this.t=0;this.play=true; document.getElementById('flat-play').addEventListener('click',(e)=>{this.play=!this.play;e.target.textContent=this.play?'⏸ Pause':'▶ Play';}); document.getElementById('flat-reset').addEventListener('click',()=>{this.t=0;}); const resize=()=>{ this.canvas.width=Math.max(1,this.canvas.parentElement.clientWidth); this.canvas.height=500; }; window.addEventListener('resize',resize);resize(); }, update() { if(this.play) this.t+=1.5; const W=this.canvas.width,H=500,PY=H*.55,SR=80; const ctx=this.ctx; ctx.clearRect(0,0,W,H); ctx.fillStyle='#000';ctx.fillRect(0,0,W,H); ctx.fillStyle='rgba(0,212,255,0.025)';ctx.fillRect(0,0,W,PY); ctx.fillStyle='rgba(255,210,70,0.025)';ctx.fillRect(0,PY,W,H-PY); ctx.fillStyle='rgba(0,212,255,0.18)'; ctx.font='600 10px DM Mono,monospace'; ctx.fillText('3D SPACE', 18, 18); ctx.fillStyle='rgba(255,210,70,0.18)'; ctx.fillText('FLATLAND (2D PLANE)', 18, PY+18); ctx.strokeStyle='rgba(255,210,70,0.7)';ctx.lineWidth=2; ctx.setLineDash([6,4]); ctx.beginPath();ctx.moveTo(0,PY);ctx.lineTo(W,PY);ctx.stroke(); ctx.setLineDash([]); const cycle=440,norm=(this.t%cycle)/cycle; const sphereY=PY-SR-90+norm*(SR*2+180); ctx.save(); ctx.beginPath();ctx.rect(0,0,W,PY);ctx.clip(); const grad=ctx.createRadialGradient(W/2-22,sphereY-22,4,W/2,sphereY,SR); grad.addColorStop(0,'rgba(80,230,255,0.95)'); grad.addColorStop(0.5,'rgba(0,180,220,0.6)'); grad.addColorStop(1,'rgba(0,60,120,0.08)'); ctx.beginPath();ctx.arc(W/2,sphereY,SR,0,Math.PI*2); ctx.fillStyle=grad;ctx.fill(); ctx.strokeStyle='rgba(0,212,255,0.5)';ctx.lineWidth=2;ctx.stroke(); ctx.beginPath();ctx.ellipse(W/2,sphereY,SR,SR*0.22,0,0,Math.PI*2); ctx.strokeStyle='rgba(0,212,255,0.3)';ctx.lineWidth=1.5;ctx.stroke(); ctx.restore(); const dist=sphereY-PY; const crossR=Math.abs(dist)<SR?Math.sqrt(Math.max(0,SR*SR-dist*dist)):0; if(crossR>1){ ctx.beginPath();ctx.ellipse(W/2,PY,crossR,crossR*0.12,0,0,Math.PI*2); ctx.strokeStyle='#ffd246';ctx.lineWidth=3; ctx.shadowBlur=16;ctx.shadowColor='#ffd246';ctx.stroke();ctx.shadowBlur=0; const flatY=PY+(H-PY)/2; const g2=ctx.createRadialGradient(W/2,flatY,0,W/2,flatY,crossR); g2.addColorStop(0,'rgba(255,210,70,0.15)'); g2.addColorStop(1,'rgba(255,210,70,0.02)'); ctx.beginPath();ctx.arc(W/2,flatY,crossR,0,Math.PI*2); ctx.fillStyle=g2;ctx.fill(); ctx.strokeStyle='#ffd246';ctx.lineWidth=3; ctx.shadowBlur=20;ctx.shadowColor='#ffd246';ctx.stroke();ctx.shadowBlur=0; ctx.fillStyle='rgba(255,210,70,0.6)';ctx.font='11px DM Mono,monospace'; ctx.fillText(`r = ${Math.round(crossR)}px`,W/2+crossR+12,flatY+4); } } });
+
+  SystemManager.register('cross', { init() { const canvas=document.getElementById('cross-canvas'); this.renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true}); this.scene=new THREE.Scene(); this.camera=new THREE.PerspectiveCamera(45,1,0.1,100); this.camera.position.set(0,0,4.5); this.scene.add(new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(2,2,2)), new THREE.LineBasicMaterial({color:0xffffff,opacity:0.06,transparent:true}))); this.sliceGeo=new THREE.BufferGeometry(); this.pos=new Float32Array(500*3); this.sliceGeo.setAttribute('position',new THREE.BufferAttribute(this.pos,3)); this.mesh=new THREE.LineSegments(this.sliceGeo,new THREE.LineBasicMaterial({color:0x00d4ff,linewidth:2})); this.scene.add(this.mesh); this.slider=document.getElementById('cs-slider'); this.lblW=document.getElementById('cs-w'); this.lblS=document.getElementById('cs-shape'); this.lblD=document.getElementById('cs-desc'); const resize=()=>{ const w=Math.max(1,canvas.parentElement.clientWidth),h=420; this.renderer.setSize(w,h,false);this.camera.aspect=w/h;this.camera.updateProjectionMatrix(); }; window.addEventListener('resize',resize);resize(); this.vT=0; }, getShapeName(edgeCount) { if(edgeCount===0) return ['Empty','No intersection']; if(edgeCount<=3) return ['Point / Vertex','Single vertex contact']; if(edgeCount<=6) return ['Tetrahedron','4 triangular faces']; if(edgeCount<=9) return ['Truncated Tet.','Transitional polyhedron']; if(edgeCount<=12) return ['Octahedron','8 triangular faces, 12 edges']; if(edgeCount<=18) return ['Truncated Oct.','24 vertices, mixed faces']; return ['Cuboctahedron','12 vertices, 24 edges']; }, update() { this.vT+=0.005; this.scene.rotation.y=this.vT;this.scene.rotation.x=Math.sin(this.vT)*.3; const wPlane=parseFloat(this.slider.value)/100; this.lblW.textContent=wPlane.toFixed(2); const ang=Math.PI/4; let pIdx=0,edgeCount=0; for(const face of MathND.F4){ const fv4=[[-1,-1],[-1,1],[1,1],[1,-1]].map(([a,b])=>{ const v=[0,0,0,0];v[face.vd[0]]=a;v[face.vd[1]]=b;v[face.fd[0]]=face.fv[0];v[face.fd[1]]=face.fv[1]; return MathND.rot4(v,{xw:ang,yw:ang*.7,zw:ang*.3}); }); const pts=[]; for(const [e1,e2] of [[0,1],[1,2],[2,3],[3,0]]){ const v1=fv4[e1],v2=fv4[e2],w1=v1[3],w2=v2[3]; if((w1<=wPlane&&wPlane<=w2)||(w2<=wPlane&&wPlane<=w1)){ if(Math.abs(w2-w1)>0.0001){ const s=(wPlane-w1)/(w2-w1); pts.push([v1[0]+s*(v2[0]-v1[0]),v1[1]+s*(v2[1]-v1[1]),v1[2]+s*(v2[2]-v1[2])]); } } } if(pts.length===2&&pIdx+6<=this.pos.length){ this.pos[pIdx++]=pts[0][0];this.pos[pIdx++]=pts[0][1];this.pos[pIdx++]=pts[0][2]; this.pos[pIdx++]=pts[1][0];this.pos[pIdx++]=pts[1][1];this.pos[pIdx++]=pts[1][2]; edgeCount++; } } this.sliceGeo.setDrawRange(0,pIdx/3); this.sliceGeo.attributes.position.needsUpdate=true; const [sName,sDesc]=this.getShapeName(edgeCount); this.lblS.textContent=sName; this.lblD.textContent=sDesc; this.renderer.render(this.scene,this.camera); } });
+
+  SystemManager.register('pent', { init() { const canvas=document.getElementById('pent-canvas'); this.renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true}); this.renderer.setPixelRatio(Math.min(window.devicePixelRatio,2)); this.scene=new THREE.Scene(); this.camera=new THREE.PerspectiveCamera(45,1,0.1,100); this.camera.position.set(0,0,8); const mkL=(col,op)=>{ const g=new THREE.BufferGeometry(); const p=new Float32Array(MathND.E5.length*2*3); g.setAttribute('position',new THREE.BufferAttribute(p,3)); return{geo:g,pos:p,mesh:new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:col,transparent:true,opacity:op}))}; }; this.out=mkL(0x00d4ff,0.9); this.inn=mkL(0x00ff9d,0.85); this.mid=mkL(0xff00ff,0.55); this.scene.add(this.out.mesh,this.inn.mesh,this.mid.mesh); this.state={rx:.3,ry:.4,vx:0,vy:0,drag:false,auto:true,t:0}; canvas.addEventListener('pointerdown',(e)=>{this.state.drag=true;canvas.setPointerCapture(e.pointerId);this.lx=e.clientX;this.ly=e.clientY;this.state.vx=0;this.state.vy=0;}); canvas.addEventListener('pointerup',()=>{this.state.drag=false;}); canvas.addEventListener('pointermove',(e)=>{ if(!this.state.drag)return; const dx=(e.clientX-this.lx)*.007,dy=(e.clientY-this.ly)*.007; this.state.vy=dx;this.state.vx=dy;this.state.ry+=dx;this.state.rx+=dy; this.lx=e.clientX;this.ly=e.clientY; }); this.ui=['xw','xu','zu'].map(id=>({id,el:document.getElementById(`p-${id}`),val:document.getElementById(`p-${id}-v`)})); this.status=document.getElementById('pent-status'); document.getElementById('pent-auto').addEventListener('click',(e)=>{this.state.auto=!this.state.auto;e.target.textContent='Auto-Morph: '+(this.state.auto?'ON':'OFF');}); document.getElementById('pent-reset').addEventListener('click',()=>{this.ui.forEach(u=>u.el.value=0);this.state.rx=.3;this.state.ry=.4;this.state.vx=0;this.state.vy=0;this.state.t=0;}); const resize=()=>{const w=Math.max(1,canvas.parentElement.clientWidth),h=600;this.renderer.setSize(w,h,false);this.camera.aspect=w/h;this.camera.updateProjectionMatrix();}; window.addEventListener('resize',resize);resize(); }, update() { if(!this.state.drag){this.state.rx+=this.state.vx;this.state.ry+=this.state.vy;this.state.vx*=.92;this.state.vy*=.92;} if(this.state.auto)this.state.t+=.003; this.status.textContent=this.state.auto?'Auto-Morphing 5D Topology…':'Static Analysis Mode'; const a={}; this.ui.forEach(u=>{ let val=parseFloat(u.el.value)/100; if(this.state.auto){ if(u.id==='xw')val+=this.state.t*1.3; if(u.id==='xu')val+=this.state.t*1.1; if(u.id==='zu')val+=this.state.t*.9; } a[u.id]=val; u.val.textContent=MathND.formatDeg(val); }); const pv=MathND.V5.map(v=>MathND.rot3(MathND.p4to3(MathND.p5to4(MathND.rot5(v,a))),this.state.rx,this.state.ry)); let oi=0,ii=0,ci=0; for(const [i,j] of MathND.E5){ const ao=MathND.V5[i][4]===-1,bo=MathND.V5[j][4]===-1; const pa=pv[i],pb=pv[j]; if(ao&&bo){this.out.pos[oi++]=pa[0];this.out.pos[oi++]=pa[1];this.out.pos[oi++]=pa[2];this.out.pos[oi++]=pb[0];this.out.pos[oi++]=pb[1];this.out.pos[oi++]=pb[2];} else if(!ao&&!bo){this.inn.pos[ii++]=pa[0];this.inn.pos[ii++]=pa[1];this.inn.pos[ii++]=pa[2];this.inn.pos[ii++]=pb[0];this.inn.pos[ii++]=pb[1];this.inn.pos[ii++]=pb[2];} else{this.mid.pos[ci++]=pa[0];this.mid.pos[ci++]=pa[1];this.mid.pos[ci++]=pa[2];this.mid.pos[ci++]=pb[0];this.mid.pos[ci++]=pb[1];this.mid.pos[ci++]=pb[2];} } this.out.geo.setDrawRange(0,oi/3);this.out.geo.attributes.position.needsUpdate=true; this.inn.geo.setDrawRange(0,ii/3);this.inn.geo.attributes.position.needsUpdate=true; this.mid.geo.setDrawRange(0,ci/3);this.mid.geo.attributes.position.needsUpdate=true; this.renderer.render(this.scene,this.camera); } });
+
+  SystemManager.start();
+})();
+</script>
+</body>
+</html>
